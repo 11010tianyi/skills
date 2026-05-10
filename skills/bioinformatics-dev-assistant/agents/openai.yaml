@@ -1,0 +1,8 @@
+interface:
+  display_name: "Bioinformatics Dev Assistant"
+  short_description: "Small bioinformatics utilities for developers"
+  brand_color: "#059669"
+  default_prompt: "Use $bioinformatics-dev-assistant to run a small bioinformatics utility task."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,8 @@
+{
+  "name": "personal-skills",
+  "skills": [
+    "./skills/bioinformatics-agent-guidelines",
+    "./skills/bioinformatics-dev-assistant",
+    "./skills/minimal-knowledge-set-learning"
+  ]
+}

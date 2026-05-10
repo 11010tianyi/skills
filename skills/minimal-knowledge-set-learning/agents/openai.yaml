@@ -1,0 +1,8 @@
+interface:
+  display_name: "最小知识集学习法"
+  short_description: "用最小核心知识快速入门新领域"
+  brand_color: "#2563EB"
+  default_prompt: "Use $minimal-knowledge-set-learning to create a friendly learning path for a new skill."
+
+policy:
+  allow_implicit_invocation: true

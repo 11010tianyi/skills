@@ -1,0 +1,8 @@
+interface:
+  display_name: "Bioinformatics Agent Guidelines"
+  short_description: "Guardrails for reproducible bioinformatics analysis"
+  brand_color: "#0F766E"
+  default_prompt: "Use $bioinformatics-agent-guidelines to plan and verify a reproducible bioinformatics analysis."
+
+policy:
+  allow_implicit_invocation: true
