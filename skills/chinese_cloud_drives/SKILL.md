@@ -54,6 +54,18 @@
 
 - Read [Baidu Netdisk](references/baidu-netdisk.md) for both routes in full.
 
+## Connect OneDrive
+
+- Use rclone with its own public Microsoft app, because the Muse built-in OAuth link is rejected for consumer accounts.
+
+- Authorize read-only by default (scope `Files.Read offline_access`). Exchange the code with curl, never through `rclone authorize` interactive stdin.
+
+- The exchange needs rclone's embedded client secret, decoded with the published obscure algorithm. Never write the revealed secret into the skill or a shared file.
+
+- To make the drive writable, re-authorize with scope `Files.ReadWrite offline_access` and replace the token in the rclone config, then verify with a test upload and delete.
+
+- Read [OneDrive](references/onedrive.md) for the exact commands, the secret handling, and the read-write switch.
+
 ## Build the README index
 
 - Walk each drive recursively and save tree.json beside the connector before you write the README.
@@ -83,6 +95,8 @@
 - **Aliyun Drive**: personal API calls with the web refresh token (connector doc lives in the agent environment).
 
 - **Baidu Netdisk**: xpan file calls with BDUSS or OAuth (connector doc lives in the agent environment).
+
+- **OneDrive**: rclone plus Microsoft Graph OAuth, read-only by default with a documented read-write switch (connector doc lives in the agent environment).
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 

@@ -1,12 +1,13 @@
-# 国内三大网盘连接 Skill
+# 国内三大网盘 + OneDrive 连接 Skill
 
-把 2026-11-30 一天连通 115、阿里云盘、百度网盘的曲折沉淀成一个可复用的 skill。官方路线三家全死了，靠的都是“邪修”绕路：115 走 cookie + 开源 115driver，阿里云盘走用户网页版 refresh_token 直连个人 API，百度默认走 BDUSS cookie，备选走 oob 手动换 token 的 OAuth 全流程。
+把 2026-11-30 一天连通 115、阿里云盘、百度网盘、OneDrive 的曲折沉淀成一个可复用的 skill。官方路线几家全死了，靠的都是“邪修”绕路：115 走 cookie + 开源 115driver，阿里云盘走用户网页版 refresh_token 直连个人 API，百度默认走 BDUSS cookie，OneDrive 走 rclone + 微软 Graph 授权。
 
-## 三家路线一览
+## 四家路线一览
 
 - **115**：官方开放平台 2026-08-09 起停申。走 cookie + 115driver v1.3.5 扫码登录，cookie 长期有效，改密码或别处退出才失效。webapi 经常断连，失败要重试，别当成目录不存在。
 - **阿里云盘**：官方 OAuth 自 2025-07-01 起停申个人开发者。走用户网页版 refresh_token 直连 `api.aliyundrive.com` 个人 API（别走 `openapi.alipan.com`）。access_token 2 小时自动续，refresh_token 每次轮换后回写文件。
 - **百度网盘**：默认 BDUSS 路线。用浏览器 Cookie 面板取 BDUSS，调 xpan/file 接口列目录，没有 30 天过期、没有每小时 10 次限制。备选 OAuth 路线：oob 拿 code、控制台 fetch 换 token，access_token 30 天、refresh_token 10 年，但流程里全是坑（托管换 token 两次被拒、几百次重复请求触发安全策略、截图抄 token 会抄错、控制台里没有 `copy()`），详见 `references/baidu-netdisk.md`。
+- **OneDrive**：Muse 内置 OAuth 被微软拒（`unauthorized_client`）。走 rclone 自带的微软客户端 + Graph 授权，默认只读（`Files.Read`）。换 token 必须带 rclone 内置的 client_secret（用公开的 obscure 算法解开），授权码几分钟就过期、拿到立刻换。改可写的方法：重新授权一次，把 scope 换成 `Files.ReadWrite`，换 token 后覆盖 rclone 配置里的 token，详见 `references/onedrive.md`。
 
 ## 隐私红线
 
@@ -26,6 +27,7 @@ chinese_cloud_drives/
     115.md                  115 详细路线
     aliyun-drive.md         阿里云盘详细路线
     baidu-netdisk.md        百度双路线详细步骤与坑
+    onedrive.md             OneDrive 详细路线与只读改可写方法
 ```
 
 ## 怎么用
@@ -36,5 +38,6 @@ chinese_cloud_drives/
 
 ## 验证状态
 
-- 三条路线 2026-11-30 全部实测走通：115 根目录列出、阿里 userinfo + list 200、百度 uinfo errno 0 且 BDUSS 列目录 errno 0。
+- 四条路线 2026-11-30 全部实测走通：115 根目录列出、阿里 userinfo + list 200、百度 uinfo errno 0 且 BDUSS 列目录 errno 0、OneDrive 换 token 成功且 `rclone lsd` 列出根目录（67 文件 / 610 MB）。
 - 百度 OAuth 备选路线同样走通，但托管授权流程换出的 token 两次被拒（原因未明），已记在 `references/baidu-netdisk.md` 里。
+- OneDrive 默认只读，改可写的方法已记在 `references/onedrive.md` 里（重新授权换 scope），尚未实测执行过。
