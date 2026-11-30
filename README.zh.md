@@ -9,6 +9,7 @@
 - `skills/minimal-knowledge-set-learning/SKILL.md` - 通用学习方法：用最小知识集快速进入新领域。
 - `skills/bioinformatics-dev-assistant/SKILL.md` - 面向开发者的小型生物信息脚本工具集。
 - `skills/bioinformatics-agent-guidelines/SKILL.md` - 面向 AI 辅助生物信息分析的可复现性准则。
+- `skills/chinese_cloud_drives/SKILL.md` - 连通 115、阿里云盘和百度网盘：走各自能用的非官方路线，凭证只留本地，并给每个网盘建一份 README 索引。
 - `.claude-plugin/plugin.json` - 兼容 Claude Code 风格 skill 加载的插件元数据。
 - `scripts/list-skills.sh` - 列出仓库里的 skills。
 - `scripts/link-skills.sh` - 把 skills 用符号链接安装到本地智能体目录。
@@ -37,6 +38,14 @@ Use $bioinformatics-dev-assistant to compute GC content for this FASTA file.
 
 ```text
 Use $bioinformatics-agent-guidelines to design a reproducible RNA-seq analysis plan.
+```
+
+### chinese_cloud_drives
+
+需要连通 115、阿里云盘或百度网盘，或者给其中一个网盘做索引时使用。它会为每个网盘选一条能用的非官方路线（115 用 cookie + 115driver、阿里云盘用网页版 refresh_token、百度默认用 BDUSS、备选 OAuth），凭证只留本地，并给每个网盘建一份 README 索引。
+
+```text
+Use $chinese_cloud_drives to connect my Baidu Netdisk and build a README index for it.
 ```
 
 ## 安装

@@ -1,0 +1,5 @@
+name: chinese_cloud_drives
+title: Chinese Cloud Drives
+description: Connect 115, Aliyun Drive and Baidu Netdisk through their working unofficial routes, keep every credential local, and build a README index for each drive.
+category: Work and knowledge
+include_in_prompt: true

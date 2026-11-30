@@ -1,0 +1,97 @@
+# Chinese Cloud Drives
+
+## Pick the working route first
+
+- Check the official route first and expect it to be dead for personal use on all three drives.
+
+- Use the unofficial route that already works for each drive instead of fighting the official one.
+
+- Read the matching reference file before you touch a drive.
+
+- Keep every credential local and never put one in the skill or in a shared file.
+
+## Keep credentials local
+
+- Store each credential in its own file under that drive connector directory with mode 600.
+
+- Never write a token, cookie, secret or password into a skill, a doc, a Notion page, a shared file or a chat message that repeats it.
+
+- Ask the user to paste tokens as text and never copy one from a screenshot.
+
+- Treat a pasted token as single use when the provider says so and do not run the same exchange twice.
+
+- Replace an expired credential by asking the user for a fresh one and overwriting the same local file.
+
+## Connect 115
+
+- Use the cookie route because the official open platform stopped accepting new apps.
+
+- Log in with a QR code through the 115driver CLI and keep the cookie in config.toml with mode 600.
+
+- Expect the web API to drop connections and retry each call with backoff instead of treating a failure as a missing directory.
+
+- Read [115](references/115.md) for the exact commands and the walk pattern.
+
+## Connect Aliyun Drive
+
+- Use the user web refresh token because the official route stopped accepting personal developers.
+
+- Call the personal API host and never the open platform host.
+
+- Save the rotated refresh token back to token.json with mode 600 after every exchange.
+
+- Read [Aliyun Drive](references/aliyun-drive.md) for the exact commands and the token steps.
+
+## Connect Baidu Netdisk
+
+- Default to the BDUSS route and keep the OAuth route as the fallback.
+
+- Take the BDUSS from the browser cookie panel and save it to bduss.txt with mode 600.
+
+- Call the xpan file API with the BDUSS cookie for listing. For downloads use the PCS direct endpoint at d.pcs.baidu.com with BDUSS alone (see references/baidu-netdisk.md); never call the PCS list API at pcs.baidu.com with BDUSS alone.
+
+- Fall back to the OAuth authorization code flow only when BDUSS stops working.
+
+- Read [Baidu Netdisk](references/baidu-netdisk.md) for both routes in full.
+
+## Build the README index
+
+- Walk each drive recursively and save tree.json beside the connector before you write the README.
+
+- Write one README per drive with generation time, account, totals, a top level map, the full tree capped at 100 entries per directory and the largest files.
+
+- Mark a directory you cannot finish as pending indexing and move on instead of blocking the whole index.
+
+- Put the README back into the drive root when the drive has free space and keep a copy locally and in Google Drive.
+
+- Skip the upload back when the drive is full and keep the README local plus Drive only.
+
+## Verify before you report
+
+- Run a live read such as user info and a root listing after every connection change and report only what the live call returned.
+
+- Compare the totals in tree.json with the live counts before you say a walk is done.
+
+- Say which directories are still pending indexing instead of calling the index complete.
+
+- Report a token as expired only after a live call returns the provider expiry error.
+
+## Available connectors
+
+- **115**: cookie login and file listing through the 115driver CLI (connector doc lives in the agent environment).
+
+- **Aliyun Drive**: personal API calls with the web refresh token (connector doc lives in the agent environment).
+
+- **Baidu Netdisk**: xpan file calls with BDUSS or OAuth (connector doc lives in the agent environment).
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with the custom-connector-setup skill, or build a custom connector.
+
+## Alternatives for better results
+
+- Index the top level first so the README is useful early and fill deep directories lazily on demand.
+
+- Ask the user for a fresh credential at once when the stored one expires instead of retrying the failed call.
+
+- Offer the official review path when a rate limit is the only blocker and the user is willing to wait for approval.

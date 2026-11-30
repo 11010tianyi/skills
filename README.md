@@ -10,6 +10,7 @@ English | [简体中文](./README.zh.md)
 - `skills/minimal-knowledge-set-learning/SKILL.md` - a general learning method for quickly entering a new field through a minimum knowledge set.
 - `skills/bioinformatics-dev-assistant/SKILL.md` - lightweight scripts for common bioinformatics developer tasks.
 - `skills/bioinformatics-agent-guidelines/SKILL.md` - guardrails for reproducible AI-assisted bioinformatics analysis.
+- `skills/chinese_cloud_drives/SKILL.md` - connect 115, Aliyun Drive and Baidu Netdisk through their working unofficial routes, keep every credential local, and build a README index for each drive.
 - `.claude-plugin/plugin.json` - plugin metadata for Claude Code style skill loading.
 - `scripts/list-skills.sh` - lists skills in this repository.
 - `scripts/link-skills.sh` - symlinks skills into a local agent skill directory.
@@ -45,6 +46,14 @@ design, workflow reproducibility, and evidence quality.
 
 ```text
 Use $bioinformatics-agent-guidelines to design a reproducible RNA-seq analysis plan.
+```
+
+### chinese_cloud_drives
+
+Use this when connecting 115, Aliyun Drive or Baidu Netdisk, or when indexing one of these drives. It picks the working unofficial route for each drive (115 cookie + 115driver, Aliyun web refresh token, Baidu BDUSS with OAuth fallback), keeps every credential local, and builds a README index per drive.
+
+```text
+Use $chinese_cloud_drives to connect my Baidu Netdisk and build a README index for it.
 ```
 
 ## Install
