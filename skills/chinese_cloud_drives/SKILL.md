@@ -66,6 +66,20 @@
 
 - Read [OneDrive](references/onedrive.md) for the exact commands, the secret handling, and the read-write switch.
 
+## Connect Jianguoyun (Nutstore)
+
+- Use WebDAV at `dav.jianguoyun.com/dav/` with the account email plus an app-specific password the user generates in the web app.
+
+- Save the password to credentials.json with mode 600 and a matching .netrc file for curl.
+
+- Use curl for PROPFIND, never Python urllib, which times out through the egress proxy.
+
+- Depth: infinity is not supported, so walk one directory at a time; a deeply nested drive takes about 15 minutes.
+
+- Write access works (PUT, MKCOL, DELETE), but you cannot create a file directly at the root and cannot delete a top-level folder. README index files go inside `我的坚果云` by user decision.
+
+- Read [Jianguoyun](references/jianguoyun.md) for the exact commands, the encoding pitfall, and the write limits.
+
 ## Build the README index
 
 - Walk each drive recursively and save tree.json beside the connector before you write the README.
@@ -97,6 +111,8 @@
 - **Baidu Netdisk**: xpan file calls with BDUSS or OAuth (connector doc lives in the agent environment).
 
 - **OneDrive**: rclone plus Microsoft Graph OAuth, read-only by default with a documented read-write switch (connector doc lives in the agent environment).
+
+- **Jianguoyun (Nutstore)**: WebDAV with an app-specific password, read and write (connector doc lives in the agent environment).
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
