@@ -40,6 +40,10 @@
 
 - The PUT must go through curl, not urllib. urllib's PUT to the OSS upload URL is reset by the egress proxy (`SSLEOFError`, also seen as a ~122 s timeout); the same PUT through `curl -T` completes. Verified 2026-12-01 with a 4.0 MB README: SHA1 matched the local file exactly.
 
+## Download
+
+- Get a signed URL with `client.py download-url --file-id <id>`, then download with curl. The URL carries `x-oss-additional-headers=referer`, so the request MUST send `Referer: https://www.aliyundrive.com/` exactly — no Referer gives OSS 400, `alipan.com` or a longer path gives 403. Verified 2026-12-01: HTTP 200, byte size matches, valid JPEG.
+
 ## Verify
 
 - Call user info and confirm the nickname and default drive id match the account.
