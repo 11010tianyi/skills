@@ -34,6 +34,12 @@
 
 - Ask the user for a fresh refresh token from browser local storage when a call reports the token invalid.
 
+## Upload
+
+- Upload works: `client.py upload <local-path> --parent root --drive-id <id>` (file/create, then PUT the part to the pre-signed OSS URL, then file/complete).
+
+- The PUT must go through curl, not urllib. urllib's PUT to the OSS upload URL is reset by the egress proxy (`SSLEOFError`, also seen as a ~122 s timeout); the same PUT through `curl -T` completes. Verified 2026-12-01 with a 4.0 MB README: SHA1 matched the local file exactly.
+
 ## Verify
 
 - Call user info and confirm the nickname and default drive id match the account.
