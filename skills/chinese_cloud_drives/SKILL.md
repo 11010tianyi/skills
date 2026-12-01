@@ -80,6 +80,16 @@
 
 - Read [Jianguoyun](references/jianguoyun.md) for the exact commands, the encoding pitfall, and the write limits.
 
+## Connect Google Drive
+
+- Use the `hatch_gws_cli` Google Workspace CLI (Drive API), which already carries the user's Google authorization. No separate OAuth setup is needed.
+
+- Walk recursively with the script in the custom.gdrive connector dir, and build the index the same way as the other drives.
+
+- Never leave loose files in the root. New uploads go into a proper folder first, and the six drive index READMEs live in the 网盘索引 folder.
+
+- Read [Google Drive](references/google-drive.md) for the exact commands, the organization rule, and the verification steps.
+
 ## Build the README index
 
 - Walk each drive recursively and save tree.json beside the connector before you write the README.
@@ -113,6 +123,8 @@
 - **OneDrive**: rclone plus Microsoft Graph OAuth, read-only by default with a documented read-write switch (connector doc lives in the agent environment).
 
 - **Jianguoyun (Nutstore)**: WebDAV with an app-specific password, read and write (connector doc lives in the agent environment).
+
+- **Google Drive**: Google Drive API through `hatch_gws_cli`, read and write, with a no-loose-files-in-root rule (connector scripts live in the agent environment).
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
