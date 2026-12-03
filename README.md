@@ -11,6 +11,7 @@ English | [简体中文](./README.zh.md)
 - `skills/bioinformatics-dev-assistant/SKILL.md` - lightweight scripts for common bioinformatics developer tasks.
 - `skills/bioinformatics-agent-guidelines/SKILL.md` - guardrails for reproducible AI-assisted bioinformatics analysis.
 - `skills/chinese_cloud_drives/SKILL.md` - connect 115, Aliyun Drive and Baidu Netdisk through their working unofficial routes, keep every credential local, and build a README index for each drive.
+- `skills/orca-agent-triage/SKILL.md` - bring silent or erroring Orca bots/agents back online: layered triage plus proven fixes for geo-blocked connections, quota exhaustion, and provider parameter rejections.
 - `.claude-plugin/plugin.json` - plugin metadata for Claude Code style skill loading.
 - `scripts/list-skills.sh` - lists skills in this repository.
 - `scripts/link-skills.sh` - symlinks skills into a local agent skill directory.
@@ -54,6 +55,14 @@ Use this when connecting 115, Aliyun Drive or Baidu Netdisk, or when indexing on
 
 ```text
 Use $chinese_cloud_drives to connect my Baidu Netdisk and build a README index for it.
+```
+
+### orca-agent-triage
+
+Use this when an Orca-managed bot or agent goes silent or errors out. It layers the fault (dead Orca terminal session vs CLI config vs network/provider), pins the timeline from logs, then applies a proven fix per class: Clash TUN for geo-blocked direct connections, a renamed custom provider in `opencode.jsonc` for quota exhaustion, and a `reasoning_effort` change for GLM HTTP 400 code 1210.
+
+```text
+Use $orca-agent-triage to find out why my opencode bot stopped answering.
 ```
 
 ## Install

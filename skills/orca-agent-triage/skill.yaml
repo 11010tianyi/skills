@@ -1,0 +1,5 @@
+name: orca-agent-triage
+title: Orca Agent Triage
+description: Bring every silent or erroring Orca bot/agent (Grok, opencode, Hermes, ...) back online. Layer the fault first (dead Orca terminal session vs CLI config vs network/provider), then apply the proven fix: Clash TUN for geo-blocked direct connections, a renamed custom provider in opencode.jsonc for quota exhaustion, a reasoning_effort change for GLM HTTP 400 code 1210.
+category: Work and knowledge
+include_in_prompt: true
