@@ -73,8 +73,8 @@
 | 克劳德 | Claude（Orca 内），代码项目统筹 | 在线 |
 | CodeBuddy | 腾讯 CodeBuddy（agent=codebuddy），接 WorkBuddy 同款账号积分，文案打杂 | 已建成 bot，实测应答 ✅ |
 | WorkBuddy | 腾讯 agent 平台（claw 内核）积分线 | 线已完成 ✅ |
-| Qoder CLI（`qoderclicn`） | 阿里面向终端的 AI 编程助手 | 已装 v1.1.105 |
-| dsh / DeepSeek Harness + dsh-TUI | DeepSeek 编码 agent CLI + 交互终端 UI 插件 | 本机未检出，安装由 CodeBuddy 负责 |
+| Qoder CLI（`qoderclicn`） | 阿里面向终端的 AI 编程助手 | 已装 v1.1.105，账号登录待主人首次运行 |
+| dsh / DeepSeek Harness + dsh-TUI | DeepSeek 编码 agent CLI + 交互终端 UI 插件 | 已装 dsh 0.2.2-rc.5 + dsh-tui 0.20.2，首次向导与 API key 待主人 |
 | Grok统筹 / Hemers / opencode | 本机三 bot（排障见第一部分） | 在线 |
 | 小龙虾（田花生，OpenClaw） | 独立 OpenClaw 实例 | 未入 Orca，走迁移（见下） |
 | 豆包 | 字节桌面版助手 | 搁置（原因与方案见下） |
@@ -90,13 +90,18 @@
 ### 接入经验二：Qoder CLI
 
 - 是什么：阿里 Qoder 的终端 AI 编程助手；对话式自主读文件、调工具、跑命令；支持 MCP、Headless、Plan/Goal 模式、Skills/Hooks 扩展。文档：`docs.qoder.cn/cli`（overview → 安装升级 → 登录认证 → quickstart）。
-- 本机：二进制为 `~/.local/bin/qoderclicn`（CN 版，v1.1.105），配置目录 `~/.qoder`（mcp.json、extensions、knowledges、memories 等）。
+- 本机（官方安装脚本装的）：主目录 `~/.qoder-cn/`，入口二进制 `~/.local/bin/qoderclicn`（→ `~/.qoder-cn/bin/qoderclicn/qoderclicn-1.1.105`），另有启动脚本 `~/.qoder-cn/entry/qoder-cn`；`--version` = 1.1.105。
+- 坑：安装后**当前已开的 shell 里 PATH 不生效**，重开终端（新登录 shell）才能直接敲命令。
+- 待主人：首次运行会引导账号登录。
 
 ### 接入经验三：dsh（DeepSeek Harness）+ dsh-TUI
 
 - 是什么：DeepSeek Harness（DSH）的交互终端 UI 插件（React/Ink）：流式 markdown、工具卡、split diff 卡、后台任务卡、Agent Teams 面板（`Ctrl+A`）。注意：里面的「card」是 UI 组件，不是 bot。
-- 官方装法：`npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`（需 Node.js），别名 `dst`；Windows 有独立安装器；也可 `dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui`。首次运行走四步向导（账号/模型、语言主题、工作区、快捷键）。
-- 本机状态：截至 2026-12-04 全盘未检出，安装由 CodeBuddy 负责，实际安装记录以其回报为准。
+- 官方装法：`npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`（需 Node.js ≥24），别名 `dst`；Windows 有独立安装器；也可 `dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui`。首次运行走四步向导（账号/模型、语言主题、工作区、快捷键）。
+- 本机已装（2026-12-04，pnpm 11.29.0 作前置，Node v26.13.1 满足 ≥24）：`/opt/homebrew/bin` 下已链接 `dsh`、`dsh-tui`、`dst`；实测 `dsh --version` = 0.2.2-rc.5、`dsh-tui` = 0.20.2。
+- 坑一：npmjs.org 直连两次 ECONNRESET——本次用 npmmirror 镜像一次性装完 780 包（39 秒），**只加 `--registry` 参数、不改全局 registry**。
+- 坑二：node-pty、koffi 等 4 个原生模块的构建脚本要显式放行才会编译。
+- 待主人（需交互终端和账号）：①首次运行 `dsh-tui` 自举 profile + 四步向导；②设 `DEEPSEEK_API_KEY` 或在 TUI 里 `/auth` 登录。`dsh-tui doctor` 目前这两项还是 ✗。
 
 ### 无法直接加入的两位：原因与解决方案
 
@@ -118,5 +123,8 @@
 - 优先找 Orca 原生支持的 agent 类型（如 `agent=codebuddy`），原生 > 邪修。
 - 平台内嵌 CLI 的凭证多半是加密注入的，抓不到就走官方安装器 + 主人扫码登录。
 - 接完必须端到端实测一轮应答并确认积分/额度在消耗，才算接入成功。
+- npm 直连被重置就**单次** `--registry` 走 npmmirror，别动全局配置；原生构建脚本要显式放行。
+- 装 CLI 后当前 shell 的 PATH 不生效，重开终端再验。
 - Electron 应用的 CDP 通道在 production 包里常被剥离，别指望调试端口。
+- 需要主人账号/交互终端的步骤（扫码、登录、首次向导）别代做，列成待办交回。
 - 加不进来的工具，把「原因 + 备选路线 + 当前决定」写下来，别让下个人重新踩一遍。
