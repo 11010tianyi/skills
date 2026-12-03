@@ -11,7 +11,7 @@ English | [简体中文](./README.zh.md)
 - `skills/bioinformatics-dev-assistant/SKILL.md` - lightweight scripts for common bioinformatics developer tasks.
 - `skills/bioinformatics-agent-guidelines/SKILL.md` - guardrails for reproducible AI-assisted bioinformatics analysis.
 - `skills/chinese_cloud_drives/SKILL.md` - connect 115, Aliyun Drive and Baidu Netdisk through their working unofficial routes, keep every credential local, and build a README index for each drive.
-- `skills/orca-agent-triage/SKILL.md` - bring silent or erroring Orca bots/agents back online (layered triage with proven fixes), plus the machine's agent roster and onboarding experiences (WorkBuddy/CodeBuddy, Qoder CLI, dsh-TUI) and why 小龙虾 (OpenClaw) and 豆包 cannot join directly, with their workarounds. Written in Chinese.
+- `skills/orca-agent-triage/SKILL.md` - bring silent or erroring Orca bots/agents back online (layered triage with proven fixes), plus reusable onboarding experiences for Tencent WorkBuddy/CodeBuddy, Qoder CLI and dsh/dsh-TUI, and why OpenClaw and 豆包 cannot join directly, with their workarounds. Written in Chinese.
 - `.claude-plugin/plugin.json` - plugin metadata for Claude Code style skill loading.
 - `scripts/list-skills.sh` - lists skills in this repository.
 - `scripts/link-skills.sh` - symlinks skills into a local agent skill directory.
@@ -59,7 +59,7 @@ Use $chinese_cloud_drives to connect my Baidu Netdisk and build a README index f
 
 ### orca-agent-triage
 
-Two parts, written in Chinese. Triage: use when an Orca-managed bot or agent goes silent or errors out — it layers the fault (dead Orca terminal session vs CLI config vs network/provider), pins the timeline from logs, then applies a proven fix per class (Clash TUN for geo-blocked connections, a renamed custom provider in `opencode.jsonc` for quota exhaustion, a `reasoning_effort` change for GLM HTTP 400 code 1210). Onboarding: the machine's agent roster, integration experiences for WorkBuddy/CodeBuddy, Qoder CLI and dsh-TUI, and why 小龙虾 (OpenClaw) and 豆包 cannot join directly plus their ready workarounds.
+Two parts, written in Chinese. Triage: use when an Orca-managed bot or agent goes silent or errors out — it layers the fault (dead Orca terminal session vs CLI config vs network/provider), pins the timeline from logs, then applies a proven fix per class (Clash TUN for geo-blocked connections, a renamed custom provider in `opencode.jsonc` for quota exhaustion, a `reasoning_effort` change for GLM HTTP 400 code 1210). Onboarding: reusable integration experiences for Tencent WorkBuddy/CodeBuddy, Qoder CLI and dsh/dsh-TUI, and why OpenClaw and 豆包 cannot join directly plus their ready workarounds.
 
 ```text
 Use $orca-agent-triage to find out why my opencode bot stopped answering.

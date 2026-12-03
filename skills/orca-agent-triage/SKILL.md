@@ -64,59 +64,47 @@
 - 跨 agent 复用同一供应商的 key 是合法捷径，但配置位各归各（`opencode.jsonc`、`~/.hermes/config.yaml`、`~/.grok/config.toml`）。
 - 永远不要把 key 的值写进 skill、文档或聊天记录。
 
-## 第二部分：接入——本机 agent 花名册与接入经验
+## 第二部分：接入——CLI agent 接入经验
 
-### 花名册（2026-12-04）
+三个跑通的接入案例 + 两个无法直接接入的案例，均为可复用的通用做法。
 
-| Agent | 是什么 | 状态 |
-|---|---|---|
-| 克劳德 | Claude（Orca 内），代码项目统筹 | 在线 |
-| CodeBuddy | 腾讯 CodeBuddy（agent=codebuddy），接 WorkBuddy 同款账号积分，文案打杂 | 已建成 bot，实测应答 ✅ |
-| WorkBuddy | 腾讯 agent 平台（claw 内核）积分线 | 线已完成 ✅ |
-| Qoder CLI（`qoderclicn`） | 阿里面向终端的 AI 编程助手 | 已装 v1.1.105，账号登录待主人首次运行 |
-| dsh / DeepSeek Harness + dsh-TUI | DeepSeek 编码 agent CLI + 交互终端 UI 插件 | 已装 dsh 0.2.2-rc.5 + dsh-tui 0.20.2，首次向导与 API key 待主人 |
-| Grok统筹 / Hemers / opencode | 本机三 bot（排障见第一部分） | 在线 |
-| 小龙虾（田花生，OpenClaw） | 独立 OpenClaw 实例 | 未入 Orca，走迁移（见下） |
-| 豆包 | 字节桌面版助手 | 搁置（原因与方案见下） |
-
-### 接入经验一：WorkBuddy / CodeBuddy 线（已完成）
+### 腾讯 WorkBuddy / CodeBuddy（claw 内核平台抽独立 CLI）
 
 - WorkBuddy 是腾讯 agent 平台（claw 内核），内嵌 CodeBuddy CLI（`app.asar.unpacked/cli/dist/codebuddy-lite-wb.mjs` 单体可跑，claude-code 同款交互）。
 - Orca 原生支持 `agent=codebuddy`，不用邪修。
-- 坑：独立 CLI 需要登录，而 WorkBuddy 的凭证是 keyblob 加密注入的，抓不到静态文件。
-- 修法：官方安装器装独立原生 CLI（`~/.local/bin/codebuddy`），主人在终端 `/login` 用与 WorkBuddy 相同的腾讯账号扫码，积分池共享。
-- 验证：`-p` 实测应答 ok、额度确认在消耗；Orca 建站卡片（agent=codebuddy）主人点 Create 即建成 bot。
+- 坑：独立 CLI 需要登录，而平台内嵌版的凭证是 keyblob 加密注入的，抓不到静态文件。
+- 修法：官方安装器装独立原生 CLI（`~/.local/bin/codebuddy`），在终端 `/login` 用与平台相同的腾讯账号扫码，积分池共享。
+- 验证：`-p` 实测应答 ok、额度确认在消耗；Orca 建站卡片（agent=codebuddy）确认后即建成 bot。
 
-### 接入经验二：Qoder CLI
+### 阿里 Qoder CLI
 
-- 是什么：阿里 Qoder 的终端 AI 编程助手；对话式自主读文件、调工具、跑命令；支持 MCP、Headless、Plan/Goal 模式、Skills/Hooks 扩展。文档：`docs.qoder.cn/cli`（overview → 安装升级 → 登录认证 → quickstart）。
-- 本机（官方安装脚本装的）：主目录 `~/.qoder-cn/`，入口二进制 `~/.local/bin/qoderclicn`（→ `~/.qoder-cn/bin/qoderclicn/qoderclicn-1.1.105`），另有启动脚本 `~/.qoder-cn/entry/qoder-cn`；`--version` = 1.1.105。
+- 是什么：终端 AI 编程助手；对话式自主读文件、调工具、跑命令；支持 MCP、Headless、Plan/Goal 模式、Skills/Hooks 扩展。文档：`docs.qoder.cn/cli`（overview → 安装升级 → 登录认证 → quickstart）。
+- 安装（官方脚本）：主目录 `~/.qoder-cn/`，入口命令 `qoderclicn`（软链到版本化二进制），另有启动脚本 `~/.qoder-cn/entry/qoder-cn`。
 - 坑：安装后**当前已开的 shell 里 PATH 不生效**，重开终端（新登录 shell）才能直接敲命令。
-- 待主人：首次运行会引导账号登录。
+- 收尾：首次运行会引导账号登录，需交互终端。
 
-### 接入经验三：dsh（DeepSeek Harness）+ dsh-TUI
+### DeepSeek dsh + dsh-TUI
 
 - 是什么：DeepSeek Harness（DSH）的交互终端 UI 插件（React/Ink）：流式 markdown、工具卡、split diff 卡、后台任务卡、Agent Teams 面板（`Ctrl+A`）。注意：里面的「card」是 UI 组件，不是 bot。
 - 官方装法：`npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`（需 Node.js ≥24），别名 `dst`；Windows 有独立安装器；也可 `dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui`。首次运行走四步向导（账号/模型、语言主题、工作区、快捷键）。
-- 本机已装（2026-12-04，pnpm 11.29.0 作前置，Node v26.13.1 满足 ≥24）：`/opt/homebrew/bin` 下已链接 `dsh`、`dsh-tui`、`dst`；实测 `dsh --version` = 0.2.2-rc.5、`dsh-tui` = 0.20.2。
-- 坑一：npmjs.org 直连两次 ECONNRESET——本次用 npmmirror 镜像一次性装完 780 包（39 秒），**只加 `--registry` 参数、不改全局 registry**。
-- 坑二：node-pty、koffi 等 4 个原生模块的构建脚本要显式放行才会编译。
-- 待主人（需交互终端和账号）：①首次运行 `dsh-tui` 自举 profile + 四步向导；②设 `DEEPSEEK_API_KEY` 或在 TUI 里 `/auth` 登录。`dsh-tui doctor` 目前这两项还是 ✗。
+- 实测记录（2026-12-04）：pnpm 作前置；npm -g 装完在 homebrew Node 下链进 `/opt/homebrew/bin`（`dsh`、`dsh-tui`、`dst`）；实测版本 dsh 0.2.2-rc.5、dsh-tui 0.20.2。
+- 坑一：npmjs.org 直连两次 ECONNRESET——用 npmmirror 镜像一次性装完 780 包（39 秒），**只加 `--registry` 参数、不改全局 registry**。
+- 坑二：node-pty、koffi 等原生模块的构建脚本要显式放行才会编译。
+- 收尾（需交互终端和账号）：①首次运行 `dsh-tui` 自举 profile + 四步向导；②设 `DEEPSEEK_API_KEY` 或在 TUI 里 `/auth` 登录。未完成前 `dsh-tui doctor` 这两项显示 ✗。
 
-### 无法直接加入的两位：原因与解决方案
+### 无法直接接入的两位：原因与解决方案
 
-#### 小龙虾（田花生，OpenClaw）
+#### OpenClaw（小龙虾）
 
-- 原因：它是独立 OpenClaw 实例（自带 gateway、会话与配置体系），不是 Orca 能直接拉起的 agent 类型，所以没法「直接加入」。
-- 解决方案：走 Orca 的 bot 导入迁移（`orca skills get orca-cli --reference bot-import`），把整个 bot 从原平台挪到 Orca 管下；已立项推进中。
+- 原因：独立 OpenClaw 实例自带 gateway、会话与配置体系，不是 Orca 能直接拉起的 agent 类型，没法「直接加入」。
+- 解决方案：走 Orca 的 bot 导入迁移（`orca skills get orca-cli --reference bot-import`），把整个 bot 从原平台挪到 Orca 管下。
 
 #### 豆包
 
 - 原因：豆包桌面版是 Electron，但字节把调试通道焊死了——production 包剥离 `--remote-debugging-port`，直连 exec 也无效；「豆包浏览器.app」只是别名文件、并非独立浏览器；且其积分为 App 会员积分而非火山方舟 API 额度，没有 OpenAI 兼容接口可一条命令直连。
-- 解决方案（已备好，随时可捡起）：
+- 备选路线（按需自取）：
   - 路线 A：无障碍 UI 自动化驱动桌面版聊天窗——复用现有登录态，每条 5~30 秒，中等脆弱，胜在稳。
   - 路线 B：钥匙串解 Safe Storage 提取 cookie + Playwright 驱动 doubao.com 网页版——要钥匙串批准，网页有签名风控，快但看运气。
-  - 主人已决定先搁置。
 
 ## 接入通用教训
 
@@ -126,5 +114,5 @@
 - npm 直连被重置就**单次** `--registry` 走 npmmirror，别动全局配置；原生构建脚本要显式放行。
 - 装 CLI 后当前 shell 的 PATH 不生效，重开终端再验。
 - Electron 应用的 CDP 通道在 production 包里常被剥离，别指望调试端口。
-- 需要主人账号/交互终端的步骤（扫码、登录、首次向导）别代做，列成待办交回。
+- 需要账号/交互终端的步骤（扫码、登录、首次向导）别代做，标成待办留给有账号的人。
 - 加不进来的工具，把「原因 + 备选路线 + 当前决定」写下来，别让下个人重新踩一遍。
