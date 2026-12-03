@@ -1,5 +1,5 @@
 name: orca-agent-triage
-title: Orca Agent Triage
-description: Bring every silent or erroring Orca bot/agent (Grok, opencode, Hermes, ...) back online. Layer the fault first (dead Orca terminal session vs CLI config vs network/provider), then apply the proven fix: Clash TUN for geo-blocked direct connections, a renamed custom provider in opencode.jsonc for quota exhaustion, a reasoning_effort change for GLM HTTP 400 code 1210.
+title: Orca Agent 排障与接入
+description: 排障：把 Orca 里不回话或报错的 bot/agent（Grok、opencode、Hermes…）修回在线——先分层定位（终端会话阵亡 / CLI 配置 / 网络供应商），再套实战修法（被墙直连上 Clash TUN、额度耗尽加改名自定义 provider、GLM 拒参调 reasoning_effort）。接入：本机 agent 花名册，WorkBuddy/CodeBuddy、Qoder CLI、dsh-TUI 的接入经验，以及小龙虾（OpenClaw）与豆包无法直接加入的原因和解决方案。
 category: Work and knowledge
 include_in_prompt: true
