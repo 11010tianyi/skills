@@ -1,6 +1,6 @@
 # Orca Agent 排障与接入
 
-目标：把 Orca 实例里所有不回话的 bot/agent 修回在线，并沉淀本机新 agent 的接入经验。源自 2026-12-03 三个 bot（Grok、opencode、Hermes）同时故障的实战复盘，以及 2026-12-03~04 WorkBuddy/CodeBuddy 与 Qoder CLI 的接入过程。
+目标：把 Orca 实例里所有不回话的 bot/agent 修回在线，并沉淀新 agent 的接入经验。源自 2026-12-03 三个 bot（Grok、opencode、Hermes）同时故障的实战复盘，以及 2026-12-03~04 WorkBuddy/CodeBuddy 与 Qoder CLI 的接入过程。
 
 ## 第一部分：排障——先分层，再动手
 
