@@ -90,7 +90,37 @@
 - 实测记录（2026-12-04）：pnpm 作前置；npm -g 装完在 homebrew Node 下链进 `/opt/homebrew/bin`（`dsh`、`dsh-tui`、`dst`）；实测版本 dsh 0.2.2-rc.5、dsh-tui 0.20.2。
 - 坑一：npmjs.org 直连两次 ECONNRESET——用 npmmirror 镜像一次性装完 780 包（39 秒），**只加 `--registry` 参数、不改全局 registry**。
 - 坑二：node-pty、koffi 等原生模块的构建脚本要显式放行才会编译。
-- 收尾（需交互终端和账号）：①首次运行 `dsh-tui` 自举 profile + 四步向导；②设 `DEEPSEEK_API_KEY` 或在 TUI 里 `/auth` 登录。未完成前 `dsh-tui doctor` 这两项显示 ✗。
+- **核心经验：能不能打开会话，不看包装没装上，而看 profile 的 `bundles` 里有没有挂上 `@deepseek-harness-tui/dsh-tui`。**
+- 首次运行会自动执行 `dsh plugin --profile dsh-tui add ...`，用 pnpm 初始化 `~/.dsh/profiles/dsh-tui/`。这一步常常没有进度条，网络慢时看起来像卡死；中断后再进 TUI，很容易变成半成品——依赖已经写进 `package.json`，但组合层没写完。
+- `dsh-tui doctor` 的盲区：它只检查 Node / dsh / pnpm 版本、profile 目录和启动器是否对齐、API key 在不在，**不检查组合结果里有没有 `id: dsh-tui` 这一行**。所以会出现「doctor 全绿，会话却报 the dsh-tui profile has no dsh-tui row」。
+- 真正的清单在 `~/.dsh/profiles/dsh-tui/package.json`，正常应是依赖和 bundles 同时包含这个包：
+
+  ```json
+  "dependencies": {
+    "@deepseek-harness-tui/dsh-tui": "0.20.2"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-harness-tui/dsh-tui"
+      ]
+    }
+  }
+  ```
+
+- 典型坏相：包装在了 `dependencies` 里，`bundles` 却只有 `@deepseek-ai/dsh-base`。会话组合只认 `bundles`，所以 `--dump-config` 里找不到 `id: dsh-tui`。用户层的 `cordis.patch.yml` 是空 `[]` 属正常，不用往那里补行。
+- 再跑一遍 `dsh plugin add` 不一定能修好：包已经在时 pnpm 会报 `Already up to date` 并很快结束；只有它能从 profile 的 `node_modules` 解析到该包、并且读到 `dsh.bundle.patch` 时，才会把名字追加进 `bundles`；解析失败时它会静默当成普通依赖，不报明显错误——这就是「add 成功了，bundles 还是只有 dsh-base」的原因。
+- 不要用 `/kernel` 换内核来「修」，那只是切到 Claude/Codex 后端，补不上缺的这一行。
+- 修法：确认 `node_modules/@deepseek-harness-tui/dsh-tui/package.json` 和同目录的 `cordis.patch.yml` 都在，然后直接把 `@deepseek-harness-tui/dsh-tui` 追加到 `bundles`（放在 `dsh-base` 后面），再用两行验收：
+
+  ```bash
+  dsh --profile dsh-tui --dump-config 2>&1 | rg "id: dsh-tui"
+  dsh-tui
+  ```
+
+  能搜到 `id: dsh-tui`，且不再出现 has no dsh-tui row，组合就修好了。
+- 密钥是另一件事：会话能打开之后，仍要在引导里登录 DeepSeek，或设置 `DEEPSEEK_API_KEY`，否则仍可能停在 “DSH is still starting”。
 
 ### 无法直接接入的两位：原因与解决方案
 
@@ -109,6 +139,7 @@
 ## 接入通用教训
 
 - 优先找 Orca 原生支持的 agent 类型（如 `agent=codebuddy`），原生 > 邪修。
+- 「装好了」和「组合好了」是两件事：验收要打到组合层的产物（如 profile 的 `bundles`/`--dump-config`），别只信 doctor 这类环境检查。
 - 平台内嵌 CLI 的凭证多半是加密注入的，抓不到就走官方安装器 + 扫码登录。
 - 接完必须端到端实测一轮应答并确认积分/额度在消耗，才算接入成功。
 - npm 直连被重置就**单次** `--registry` 走 npmmirror，别动全局配置；原生构建脚本要显式放行。
