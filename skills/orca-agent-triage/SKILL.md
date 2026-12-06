@@ -1,6 +1,6 @@
 # Orca Agent 排障与接入
 
-目标：把 Orca 实例里所有不回话的 bot/agent 修回在线，并沉淀新 agent 的接入经验。源自 2026-12-03 三个 bot（Grok、opencode、Hermes）同时故障的实战复盘，以及 2026-12-03~04 WorkBuddy/CodeBuddy 与 Qoder CLI 的接入过程。
+目标：把 Orca 实例里所有不回话的 bot/agent 修回在线，并沉淀新 agent 的接入经验。源自 2026-12-03 三个 bot（Grok、opencode、Hermes）同时故障的实战复盘，以及 2026-12-03~07 WorkBuddy/CodeBuddy、Qoder CLI、DeepSeek dsh 与字节 Trae CLI 2.0 的接入结项过程。
 
 ## 第一部分：排障——先分层，再动手
 
@@ -66,7 +66,7 @@
 
 ## 第二部分：接入——CLI agent 接入经验
 
-三个跑通的接入案例 + 两个无法直接接入的案例，均为可复用的通用做法。
+四个已结项的接入案例（原生通道：CodeBuddy、DeepSeek dsh；借道 ACP：Qoder CLI、字节 Trae CLI 2.0）+ 一个待迁移案例（OpenClaw），均为可复用的通用做法。
 
 ### 腾讯 WorkBuddy / CodeBuddy（claw 内核平台抽独立 CLI）
 
@@ -141,32 +141,74 @@
 - 版本白名单坑（2026-12-05）：dsh-tui 0.20.2 的适配器只校验引擎 ∈ {0.2.0-rc.2, 0.2.1-rc.2~rc.5}，而 `dsh-tui update` 报「已成套最新」的引擎却是 0.2.2-rc.5——上游打包错位，报错为 `ADAPTER_UNAVAILABLE`。修法：`npm install -g @deepseek-ai/dsh@0.2.1-rc.5` 降到白名单内的版本（原生构建脚本要显式放行）。
 - 认证类型坑：平台账号登录拿到的 OAuth token ≠ `DEEPSEEK_API_KEY`（sk- 型 API key，需在 platform.deepseek.com 的 API keys 页创建）；dsh-tui 的 doctor 只查环境变量与凭据库里有没这个变量，不查 OAuth grant。
 - 无头模式不稳定坑：`dsh-tui run` 同一条命令间歇性成功/挂起 30 分钟零输出——复刻精确 spawn 配方（同 argv/cwd/env/stdin/进程组）逐项排除后定性为上游运行时问题，与调用方无关。对策：调用方对「零输出 + 非零退出」自动重试一次；若仍不稳，果断止损（交互 TUI 在终端里是正常的，可以先用起来）。
-- 环境注入坑：平台以受监管进程拉起垫片时，垫片继承的环境是精简的（PATH 缺 homebrew/node，后端找不到 node 解释器直接 127）。修法是把一份验证可用的完整环境快照存文件，垫片 spawn 后端时**整包替换**环境——只做 merge 会保留宿主环境里的杂质变量，照样坏事。
+- 环境注入坑：平台以受监管进程拉起垫片时，垫片继承的环境是精简的（PATH 缺 homebrew/node，后端找不到 node 解释器直接 127）。修法是仅在 `PATH` 前补齐工具目录，同时**完整保留宿主传入的 `ORCA_*` 运行时变量**；若整包替换成旧会话 dump 出的环境快照，会把失效的 `ORCA_AGENT_SESSION_ID` / `ORCA_BOT_TOOLS_TOKEN` 带进去，反而干扰编排命令。
 - 垫片生命周期坑：协议 shim 进程长寿、跨 turn 复用——改了垫片代码必须杀旧进程（或等下一个新进程），否则新逻辑永远不生效，表现为「补丁没用了」。
+- **原生接入结项（2026-12-06~07）**：新版 Orca 已原生支持 `agent=dsh`（直连 `dsh --profile acp`），不再需要 `goose` 垫片 + `dsh-tui run`。
+  - **默认通道坑**：`@deepseek-ai/dsh-acp-app` 内置 `id: acp` 把默认 provider 写死为 `deepseek-official`（API Key 通道），导致用 `dsh web` 登录 DeepSeek 账号后新建会话仍报 `no API key for provider route "deepseek-official"`。
+  - **修法（双通道共存 + 命名区分）**：
+    1. 在 `~/.dsh/profiles/acp/cordis.patch.yml` 覆盖 `id: acp` 为 `deepseek-account` 并指定默认模型，同时用 `llm-deepseek-account` 的 `modelOverrides` 给账号组加后缀区分（保留动态 `/models` 拉取，避免与 API Key 组同名无法辨认）：
 
-### 无法直接接入的两位：原因与解决方案
+       ```yaml
+       - id: acp
+         config:
+           provider: deepseek-account
+           model: deepseek-v4-pro
+       - id: llm-deepseek-account
+         config:
+           modelOverrides:
+             deepseek-v4-pro:
+               name: "DeepSeek-V4-Pro (账号)"
+             deepseek-flash:
+               name: "DeepSeek-V4.1-Flash (账号)"
+       ```
 
-#### OpenClaw（小龙虾）
+    2. 在 `~/.dsh/.credentials.yaml`（严格 `0600` 权限，或在 `dsh web` 的 Models 页面保存）写入 `version: 1` / `refs.DEEPSEEK_API_KEY` 后，下拉列表同时展示「账号额度组 + API Key 组」共 4 个模型互为备胎，且 `dsh-tui doctor` 全绿。
+  - **缺包 warning**：在降级后的 `dsh 0.2.1-rc.5` 上，Orca 注入的 `orca-agent-hooks (@deepseek-ai/dsh-hooks-claude-code)` 会报 `ERR_MODULE_NOT_FOUND` warning，不影响登录与 ACP 对话。
+
+### 字节 Trae CLI 2.0（豆包体系 CLI · 已结项，借道 `kiro` 透明直通原生 ACP）
+
+- 是什么：字节官方终端 AI 编程工具（`traecli 0.219.0`，软链至 `traex`），内置豆包 Seed（`Doubao-Seed-Code` / `Doubao-Seed-2.1-Pro` / `Turbo`）、DeepSeek、Qwen、GLM、Kimi 等多模型，且**自带完整原生 ACP 服务端**（`traecli acp serve --yolo`），支持流式输出、工具调用、图片输入、MCP 与会话恢复。
+- **为什么选 `kiro`（`kiro-cli`）当壳**：对比 Orca 内置适配器后，`kiro` 是零冲突、零协议摩擦的最优壳——本机无 `kiro-cli` 占用；Orca 默认扫 `~/.local/bin/kiro-cli`；**没有** `goose`/`kimi` 的强制 `permissionModeConfig` 门控；**没有** `cline`/`aug` 的 `botToolsOff` 或 `dropsPromptImages` 限制；也没有 `kilo`/`mimo-code`/`opencode2` 的 OpenCode 方言模式分叉。
+- **透明直通垫片（无需手写 JSON-RPC 代理）**：将薄 Python 垫片链至 `~/.local/bin/kiro-cli`，只做三件事：
+  1. `--version` 返回 `kiro-cli 3.1.0`（满足 `minimumVersions: ["3.1.0"]`）；
+  2. `chat --list-models --format json` 转调 `traecli --enable personal_user_login models --json`，以 `config_name || name` 作为 `model_id` 输出 Kiro 模型列表 JSON；
+  3. 收到 `acp ...` 时补齐 `PATH`（保留全部宿主 `ORCA_*` 变量）并直接 `os.execve` 转交 `traecli --enable personal_user_login acp serve --yolo`——由 `traecli` 原生进程直连 Orca，零中间代理开销与僵尸进程问题。
+- **个人账号登录核心坑（2026-12-07）**：`traecli 0.219.0` 默认将 `personal_user_login` 特性开关设为关闭（`under development: false`），直接执行 `traecli login` 会强制走企业版 ToB SSO（拒收个人豆包账号、飞书提示购买企业版）。
+  - 解法：显式启用特性开关完成个人授权：
+
+    ```bash
+    traecli --enable personal_user_login login --personal
+    # 若本机 TRAE 桌面客户端已登录个人账号，也可尝试：
+    traecli login --from-app
+    ```
+
+  - 登录成功后，垫片拉起 `acp serve` 与 `models --json` 时均需带 `--enable personal_user_login`。
+- 验收：建站 `agent=kiro`，`orca bot list` 可见，`kiro-cli chat --list-models --format json` 返回完整模型清单，编排问询收到正式 `orchestration reply` 回执即结项。
+
+### 遗留未直接接入项：现状与解决方案
+
+#### OpenClaw（小龙虾）——当前唯一遗留项
 
 - 原因：独立 OpenClaw 实例自带 gateway、会话与配置体系，不是 Orca 能直接拉起的 agent 类型，没法「直接加入」。
 - 解决方案：走 Orca 的 bot 导入迁移（`orca skills get orca-cli --reference bot-import`），把整个 bot 从原平台挪到 Orca 管下。
 
-#### 豆包
+#### 豆包桌面版（已由 Trae CLI 2.0 替代结项）
 
-- 原因：豆包桌面版是 Electron，但字节把调试通道焊死了——production 包剥离 `--remote-debugging-port`，直连 exec 也无效；「豆包浏览器.app」只是别名文件、并非独立浏览器；且其积分为 App 会员积分而非火山方舟 API 额度，没有 OpenAI 兼容接口可一条命令直连。
-- 备选路线（按需自取）：
-  - 路线 A：无障碍 UI 自动化驱动桌面版聊天窗——复用现有登录态，每条 5~30 秒，中等脆弱，胜在稳。
-  - 路线 B：钥匙串解 Safe Storage 提取 cookie + Playwright 驱动 doubao.com 网页版——要钥匙串批准，网页有签名风控，快但看运气。
+- 桌面版现状：豆包桌面版是 Electron，production 包剥离 `--remote-debugging-port`，直连 exec 也无效；「豆包浏览器.app」只是别名文件、并非独立浏览器；其积分为 App 会员积分而非火山方舟 API 额度，没有 OpenAI 兼容接口可一条命令直连。
+- 当前决定：**豆包/字节体系的编程 CLI 接入已由上文 Trae CLI 2.0（借道 `kiro` 原生 ACP + 个人账号登录）结项**；若将来仍需驱动豆包桌面端/网页端会员额度，可按需启用备选路线（A：无障碍 UI 自动化驱动桌面聊天窗；B：提取 cookie + Playwright 驱动 doubao.com 网页版）。
 
 ## 接入通用教训
 
-- 优先找 Orca 原生支持的 agent 类型（如 `agent=codebuddy`），原生 > 邪修。
+- 优先找 Orca 原生支持的 agent 类型（如 `agent=codebuddy`、`agent=dsh`），原生 > 邪修。
+- 目标 CLI 自身已带原生 ACP 服务端时（如 `dsh --profile acp`、`traecli acp serve`），优先用薄垫片 `os.execve` 透明直通，不要自己重写 JSON-RPC 代理或反复起无头一次性子进程。
+- 选借壳宿主前先查平台适配器源码，优先挑未占用、无 `permissionModeConfig` 强校验、无 `botToolsOff`/`dropsPromptImages` 限制的壳（如 `kiro`）。
+- 垫片补齐精简 `PATH` 时，只前置缺失的工具目录、完整保留宿主传入的 `ORCA_*` 运行时变量；切忌把旧会话全量环境快照整包覆写进去，否则会污染编排令牌。
+- 遇到 CLI 默认强制企业版登录时，先查 `features list` 与 `login --help` 确认是否存在未默认开启的个人登录特性开关（如 `personal_user_login`）。
 - 「装好了」和「组合好了」是两件事：验收要打到组合层的产物（如 profile 的 `bundles`/`--dump-config`），别只信 doctor 这类环境检查。
 - 平台内嵌 CLI 的凭证多半是加密注入的，抓不到就走官方安装器 + 扫码登录。
 - 接完必须端到端实测一轮应答并确认积分/额度在消耗，才算接入成功。
 - 编排问询的应答靠 bot 实际执行回复命令，不是聊天文本——权限参数和会话旧账都要照顾到（见「编排问询的应答机制」）。
 - 协议垫片进程长寿跨 turn：改垫片代码必须杀旧进程，否则新逻辑永远不生效。
-- 后端环境要整包注入验证过的快照，只 merge 会保留宿主精简环境里的坑（PATH 缺失、node 找不到）。
 - 无头后端间歇性失败（同命令时好时坏）给调用方加一次自动重试，能救回大半；仍不稳就止损，别无限烧调用方预算。
 - 配置文件里的自定义 provider/模型名不能与平台内置名撞（撞名会被静默吞掉），改名解决。
 - npm 直连被重置就**单次** `--registry` 走 npmmirror，别动全局配置；原生构建脚本要显式放行。

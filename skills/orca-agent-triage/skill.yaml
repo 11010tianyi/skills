@@ -1,5 +1,5 @@
 name: orca-agent-triage
 title: Orca Agent 排障与接入
-description: 排障：把 Orca 里不回话或报错的 bot/agent（Grok、opencode、Hermes…）修回在线——先分层定位（终端会话阵亡 / CLI 配置 / 网络供应商），再套实战修法（被墙直连上 Clash TUN、额度耗尽加改名自定义 provider、GLM 拒参调 reasoning_effort）。接入：腾讯 WorkBuddy/CodeBuddy 抽独立 CLI、Qoder CLI、dsh+ dsh-TUI 的可复用接入经验与坑，以及 OpenClaw 与豆包无法直接接入的原因和备选路线。
+description: 排障：把 Orca 里不回话或报错的 bot/agent（Grok、opencode、Hermes…）修回在线——先分层定位（终端会话阵亡 / CLI 配置 / 网络供应商），再套实战修法（被墙直连上 Clash TUN、额度耗尽加改名自定义 provider、GLM 拒参调 reasoning_effort）。接入：CodeBuddy 与 DeepSeek dsh 原生接入（含 ACP 默认通道与双额度分组配置）、Qoder CLI（cline 垫片）与字节 Trae CLI 2.0（kiro 透明直通原生 ACP + personal_user_login 个人登录）的结项经验，以及仅剩的 OpenClaw 迁移路线。
 category: Work and knowledge
 include_in_prompt: true
